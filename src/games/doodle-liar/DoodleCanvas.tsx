@@ -37,11 +37,13 @@ export function DoodleCanvas({
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const pointsRef = useRef<number[]>([]);
-  const drawingRef = useRef(false);
+  const pointerRef = useRef<number | null>(null);
   const [live, setLive] = useState<number[] | null>(null);
 
   // Our stroke has arrived from the server (or the turn moved on): drop the local copy.
   useEffect(() => {
+    pointerRef.current = null;
+    pointsRef.current = [];
     setLive(null);
   }, [strokes.length]);
 
@@ -56,15 +58,17 @@ export function DoodleCanvas({
   };
 
   const down = (e: PointerEvent<SVGSVGElement>) => {
-    if (!canDraw || live !== null) return;
+    if (!canDraw || live !== null || pointerRef.current !== null || !e.isPrimary || e.button !== 0) return;
+    e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    drawingRef.current = true;
+    pointerRef.current = e.pointerId;
     pointsRef.current = locate(e);
     setLive(pointsRef.current);
   };
 
   const move = (e: PointerEvent<SVGSVGElement>) => {
-    if (!drawingRef.current) return;
+    if (pointerRef.current !== e.pointerId) return;
+    e.preventDefault();
     const [x, y] = locate(e);
     const pts = pointsRef.current;
     const lastX = pts[pts.length - 2] ?? x;
@@ -74,17 +78,28 @@ export function DoodleCanvas({
     setLive(pointsRef.current);
   };
 
-  const up = () => {
-    if (!drawingRef.current) return;
-    drawingRef.current = false;
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    if (pointerRef.current !== e.pointerId) return;
+    move(e);
+    pointerRef.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
     const pts = pointsRef.current;
     if (pathLength(pts) < MIN_LENGTH) {
       setLive(null);
       return;
     }
-    void onStroke(pts).then((ok) => {
-      if (!ok) setLive(null);
-    });
+    void onStroke(pts)
+      .then((ok) => {
+        if (!ok) setLive(null);
+      })
+      .catch(() => setLive(null));
+  };
+
+  const cancel = (e: PointerEvent<SVGSVGElement>) => {
+    if (pointerRef.current !== e.pointerId) return;
+    pointerRef.current = null;
+    pointsRef.current = [];
+    setLive(null);
   };
 
   return (
@@ -95,11 +110,12 @@ export function DoodleCanvas({
       aria-label="Shared drawing"
       data-testid="doodle-canvas"
       className="pop aspect-square w-full touch-none rounded-3xl border-3 border-foreground bg-card select-none"
-      style={{ cursor: canDraw ? "crosshair" : "default" }}
+      style={{ cursor: canDraw ? "crosshair" : "default", touchAction: "none", userSelect: "none" }}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
-      onPointerCancel={up}
+      onPointerCancel={cancel}
+      onLostPointerCapture={cancel}
     >
       {strokes.map((stroke, i) => (
         <polyline
