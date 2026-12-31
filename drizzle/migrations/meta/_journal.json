@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798759890027,
+      "tag": "0000_create_party_rooms",
+      "breakpoints": true
+    }
+  ]
+}
