@@ -1,28 +1,42 @@
-# Doodlebluffparty
+# Doodle Bluffparty
 
-@coding single-game prompt, cheapest possible build:
+A mobile-first party drawing game for five players on five phones. Everyone is given the same secret word to draw, except one player, the liar, who only sees that they are the liar and has to bluff.
 
-Build "Doodle Liar": a mobile-first party drawing game for exactly 5 players. How it works: every player gets the same secret word to draw EXCEPT one, the liar, who only sees "you are the liar" and must bluff. Players take turns adding ONE stroke each to a shared canvas, going round twice. Then everyone votes on who the liar is. Liar caught = players win, liar survives = liar wins, and the liar can steal the win by guessing the word. Use Lovable Cloud realtime: host creates a room with a 4-letter code, 4 friends join from their phones with the code, no sign-up, players get fun random animal names. Canvas, strokes, turns, votes and scores sync live across all 5 phones. Clean playful design, big buttons, bold colors. Structure the code so more party games can be added later.
+**Play it:** https://doodlebluffparty.lovable.app
 
-This project was built with [Lovable](https://lovable.dev).
+## How a round works
 
-**Live app**: https://doodlebluffparty.lovable.app
+1. One player creates a room and shares the four-letter code.
+2. Four friends join from their phones with the code. No sign-up; players get random animal names.
+3. The secret word goes to everyone but the liar.
+4. Players take turns adding one stroke each to the shared canvas, going round twice.
+5. Everyone votes on who the liar is.
+6. Liar caught means the players win. If the liar survives, the liar wins, and the liar can steal the win outright by guessing the word.
 
-## Build with Lovable
+Canvas, strokes, turns, votes and scores sync live across all five phones.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/23189a3f-892f-4a66-97cd-0b0b2678c2ed).
+## Stack
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- React and TanStack Start (TypeScript, Vite)
+- Supabase for Postgres, realtime channels and server functions
+- Tailwind CSS with Radix UI primitives
+- Vitest for tests
 
-## Development
+Room state lives as a single JSON document per room, written only through server functions with an optimistic version lock. Secret word lists stay in server-side logic modules and are never sent to the client.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Run it locally
+
+You need Node.js and npm.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm install
 npm run dev
 ```
+
+The dev server reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from `.env`. Those are the publishable Supabase values, protected by row level security; never put a service role key in a client build.
+
+Other scripts: `npm run build`, `npm run test`, `npm run lint`.
+
+## Licence
+
+No licence file yet.
