@@ -1,6 +1,6 @@
 // Room storage and the game engine loop. Every write goes through mutateRoom, which uses the
 // version column as an optimistic lock so simultaneous moves from several phones never clobber
-// each other. Bumping the version also rings room_pings, which is what the phones listen to.
+// each other. Bumping the version also broadcasts a "ping" on the room's realtime topic, which the phones listen to.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Json } from "@/integrations/supabase/types";
 import { randomIdentity } from "@/games/names";

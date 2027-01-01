@@ -29,13 +29,10 @@ export function useRoom(code: string, creds: Creds | null) {
     if (!roomId) return;
     let subscribedBefore = false;
     const refresh = () => void queryClient.invalidateQueries({ queryKey: ["room", code] });
+    // A data-free doorbell on a topic named after the room id, which only this room's players know.
     const channel = supabase
-      .channel(`room-ping-${roomId}-${Math.random().toString(36).slice(2)}`)
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "room_pings", filter: `room_id=eq.${roomId}` },
-        refresh,
-      )
+      .channel(`room:${roomId}`)
+      .on("broadcast", { event: "ping" }, refresh)
       .subscribe((status) => {
         if (status !== "SUBSCRIBED") return;
         if (subscribedBefore) refresh();

@@ -8,6 +8,13 @@
       "when": 1798759890027,
       "tag": "0000_create_party_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798827045904,
+      "tag": "0001_private_room_pings",
+      "breakpoints": true
     }
   ]
 }
